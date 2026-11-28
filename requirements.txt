@@ -6,5 +6,5 @@ google-genai
 python-dotenv
 python-multipart
 sqlalchemy
-sentence-transformers
+fastembed
 flashrank

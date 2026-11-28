@@ -11,7 +11,7 @@ from sqlalchemy.orm import declarative_base, sessionmaker, Session
 import uuid
 import io
 from pypdf import PdfReader
-from sentence_transformers import SentenceTransformer
+from fastembed import TextEmbedding
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 import json
@@ -22,7 +22,7 @@ load_dotenv()
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 ai_client = genai.Client(api_key=GEMINI_API_KEY)
-embedding_model = SentenceTransformer('all-MiniLM-L6-v2')
+embedding_model = TextEmbedding("BAAI/bge-small-en-v1.5")
 
 # SQL Databse
 SQLALCHEMY_DATABASE_URL = "sqlite:///./chat_session.db"
@@ -213,14 +213,14 @@ async def upload_pdf(chat_id: str, file: UploadFile = File(...)):
 
     chunks = [full_text[i:i+1000] for i in range(0, len(full_text), 800)]
 
-    # Batch embed and upload (Now using local model!)
+    
     batch_size = 32 
     for i in range(0, len(chunks), batch_size):
         batch_chunks = chunks[i:i+batch_size]
         batch_ids = [f"{chat_id}_{i+j}" for j in range(len(batch_chunks))]
         metadatas = [{"chat_id": chat_id, "source": file.filename} for _ in batch_chunks]
         
-        embeddings = embedding_model.encode(batch_chunks).tolist()
+        embeddings = [emb.tolist() for emb in embedding_model.embed(batch_chunks)]
         
         collection.add(
             embeddings=embeddings,
@@ -234,7 +234,7 @@ async def upload_pdf(chat_id: str, file: UploadFile = File(...)):
 @app.post("/chat/{chat_id}", response_model=QueryResponse)
 def chat_with_pdf(chat_id: str, request: QueryRequest):
 
-    query_embedding = embedding_model.encode([request.question])[0].tolist()
+    query_embedding = list(embedding_model.embed([request.question]))[0].tolist()
 
     results = collection.query(
         query_embeddings=[query_embedding],
