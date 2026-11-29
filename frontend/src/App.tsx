@@ -24,7 +24,7 @@ export default function App() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    fetch('http://127.0.0.1:8000/chats')
+    fetch('https://cowork-ai-ppob.onrender.com/chats')
       .then(res => res.json())
       .then(data => {
         setChats(data);
@@ -35,7 +35,7 @@ export default function App() {
 
   useEffect(() => {
     if (currentChatId) {
-      fetch(`http://127.0.0.1:8000/chats/${currentChatId}/messages`)
+      fetch(`https://cowork-ai-ppob.onrender.com/chats/${currentChatId}/messages`)
         .then(res => res.json())
         .then(data => setMessages(data))
         .catch(err => console.error("Failed to load messages:", err));
