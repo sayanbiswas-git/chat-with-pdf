@@ -50,7 +50,7 @@ export default function App() {
 
   const createNewChat = async () => {
     try {
-      const res = await fetch('http://127.0.0.1:8000/chats', { method: 'POST' });
+      const res = await fetch('cowork-ai-ppob.onrender.com/chats', { method: 'POST' });
       const newChat = await res.json();
       setChats([...chats, { id: newChat.chat_id, title: newChat.title }]);
       setCurrentChatId(newChat.chat_id);
@@ -71,7 +71,7 @@ export default function App() {
     formData.append('file', file);
 
     try {
-      const res = await fetch(`http://127.0.0.1:8000/upload/${currentChatId}`, {
+      const res = await fetch(`cowork-ai-ppob.onrender.com/upload/${currentChatId}`, {
         method: 'POST',
         body: formData,
       });
@@ -107,7 +107,7 @@ export default function App() {
     ]);
 
     try {
-      const res = await fetch(`http://127.0.0.1:8000/chat/${currentChatId}`, {
+      const res = await fetch(`cowork-ai-ppob.onrender.com/chat/${currentChatId}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ question: userMessage }),
